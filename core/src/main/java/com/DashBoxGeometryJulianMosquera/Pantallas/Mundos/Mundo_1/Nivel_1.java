@@ -1,4 +1,4 @@
-package com.DashBoxGeometryJulianMosquera.Pantallas;
+package com.DashBoxGeometryJulianMosquera.Pantallas.Mundos.Mundo_1;
 
 import com.DashBoxGeometryJulianMosquera.GameDashBoxGeometry;
 import com.DashBoxGeometryJulianMosquera.GameInputProcessor;
@@ -25,7 +25,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class Nivel_1 implements Screen {
@@ -742,11 +741,6 @@ public class Nivel_1 implements Screen {
 
     /// //////////////////////////////////////////////////////
     public void crearBotonReiniciarConEstilo(){
-        textureFondoBotonReiniciarUp = new Texture(Gdx.files.internal("BOTONES/botonReiniciarUp.png"), true);
-        textureFondoBotonReiniciarUp.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
-
-        textureFondoBotonReiniciarDonw= new Texture(Gdx.files.internal("BOTONES/botonReiniciarDown.png"), true);
-        textureFondoBotonReiniciarDonw.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
         NinePatch patchUp = new NinePatch(textureFondoBotonReiniciarUp);
         NinePatch patchDown = new NinePatch(textureFondoBotonReiniciarDonw);
@@ -808,6 +802,11 @@ public class Nivel_1 implements Screen {
         texturaPlataformaX5 = new Texture(Gdx.files.internal("OBSTACULOS/PLATAFORMAx5.png"));
         texturaCuadrado = new Texture(Gdx.files.internal("OBSTACULOS/CUADRADO-Photoroom.png"));
         texturaCaja = new Texture(Gdx.files.internal("OBSTACULOS/CAJA-Photoroom.png"));
+
+        textureFondoBotonReiniciarUp = new Texture(Gdx.files.internal("GAME/botonReiniciarUp.png"), true);
+        textureFondoBotonReiniciarUp.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+        textureFondoBotonReiniciarDonw= new Texture(Gdx.files.internal("GAME/botonReiniciarDown.png"), true);
+        textureFondoBotonReiniciarDonw.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
         cancionDeFondo = Gdx.audio.newMusic(Gdx.files.internal("AUDIO/CANCIONES/The_Last_Lap.mp3"));
         efectoSonidoChoque = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/u_fe12rqkbth-sword-clash-241729.mp3"));

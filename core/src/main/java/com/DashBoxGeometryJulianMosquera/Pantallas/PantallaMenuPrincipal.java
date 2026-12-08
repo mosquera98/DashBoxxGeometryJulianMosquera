@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
@@ -18,7 +19,8 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
     GameDashBoxGeometry miGame;
     float ANCHO_PANTALLA, ALTO_PANTALLA;
 
-    Texture textureBotonPlayUp, textureBotonPlayDown;
+    Texture textureBotonPlayUp, textureBotonPlayDown, textureLogoTitulo;
+    Image imagenTitulo;
 
     Stage stage;
     Button botonPlay;
@@ -28,12 +30,6 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
     }
 
     public void crearBotonReiniciarConEstilo(){
-
-        textureBotonPlayUp = new Texture(Gdx.files.internal("BOTONES/botonPlayUp.png"), true);
-        textureBotonPlayUp.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
-
-        textureBotonPlayDown = new Texture(Gdx.files.internal("BOTONES/botonPlayDown.png"), true);
-        textureBotonPlayDown.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
         NinePatch patchUp = new NinePatch(textureBotonPlayUp);
         NinePatch patchDown = new NinePatch(textureBotonPlayDown);
@@ -47,7 +43,7 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
         estiloBotonMusica.down = drawableDown;
 
         botonPlay = new Button(estiloBotonMusica);
-        botonPlay.setHeight(ALTO_PANTALLA / 15);
+        botonPlay.setHeight(ALTO_PANTALLA * 0.2f);
         botonPlay.setWidth(botonPlay.getHeight());
 
         botonPlay.setPosition(((ANCHO_PANTALLA - botonPlay.getWidth())) / 2,  (( ALTO_PANTALLA) -  botonPlay.getHeight()) / 2);
@@ -55,6 +51,27 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
         botonPlay.setOrigin(Align.center);
 
         botonPlay.setRotation(-45);
+    }
+
+    public void cargarImagenes(){
+
+        textureBotonPlayUp = new Texture(Gdx.files.internal("MENU_PRINCIPAL/botonPlayUp.png"), true);
+        textureBotonPlayUp.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+
+        textureBotonPlayDown = new Texture(Gdx.files.internal("MENU_PRINCIPAL/botonPlayDown.png"), true);
+        textureBotonPlayDown.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+
+        textureLogoTitulo = new Texture(Gdx.files.internal("MENU_PRINCIPAL/tituloLogoJuego.png"), true);
+        textureLogoTitulo.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+    }
+
+    public void crearImagenLogoTitulo(){
+
+        imagenTitulo = new Image(textureLogoTitulo);
+
+        imagenTitulo.setSize(ANCHO_PANTALLA * 0.7f, ALTO_PANTALLA * 0.4f);
+        imagenTitulo.setPosition((ANCHO_PANTALLA - imagenTitulo.getWidth()) / 2, ALTO_PANTALLA - imagenTitulo.getHeight());
+
     }
 
     public void crearAgregarListenerABotonPlay(){
@@ -75,15 +92,20 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
     @Override
     public void show() {
 
-        ANCHO_PANTALLA = Gdx.graphics.getWidth();
-        ALTO_PANTALLA = Gdx.graphics.getHeight();
-
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
 
+        ANCHO_PANTALLA = Gdx.graphics.getWidth();
+        ALTO_PANTALLA = Gdx.graphics.getHeight();
+
+        cargarImagenes();
         crearBotonReiniciarConEstilo();
         crearAgregarListenerABotonPlay();
+        crearImagenLogoTitulo();
+
+        stage.addActor(imagenTitulo);
         stage.addActor(botonPlay);
+
 
     }
 
@@ -91,6 +113,7 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+
         Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -129,6 +152,7 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
 
         textureBotonPlayUp.dispose();
         textureBotonPlayDown.dispose();
+        textureLogoTitulo.dispose();
 
 
         stage.dispose();

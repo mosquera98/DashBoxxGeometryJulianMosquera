@@ -1,6 +1,6 @@
 package com.DashBoxGeometryJulianMosquera;
 
-import com.DashBoxGeometryJulianMosquera.Pantallas.Nivel_1;
+import com.DashBoxGeometryJulianMosquera.Pantallas.Mundos.Mundo_1.Nivel_1;
 import com.badlogic.gdx.InputAdapter;
 
 public class GameInputProcessor extends InputAdapter {
@@ -31,7 +31,7 @@ public class GameInputProcessor extends InputAdapter {
         return true;
     }
 
-    
+
 
 
 }
