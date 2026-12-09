@@ -27,6 +27,7 @@ public abstract class Objeto {
         bodyDef.fixedRotation = true;
 
         this.body = world.createBody(bodyDef);
+        body.setUserData(this);
 
         crearFixture();
     }

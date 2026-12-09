@@ -61,7 +61,7 @@ public class Nivel_1 implements Screen {
 
 
     // Estado lógico. En un juego complejo, esto debería vivir en un PlayerComponent o StateMachine.
-    private boolean puedeSaltar = false, saltoPendiente = false, esperandoPrimerAterrizaje = true, estaVivo = true;
+    private boolean puedeSaltar = false, saltoPendiente = false, esperandoPrimerAterrizaje = true, estaVivo = true, hamuerto = false;
 
 
 
@@ -94,10 +94,10 @@ public class Nivel_1 implements Screen {
 
 
 
-    private PlataformaX3Kinematica plataformaX3Kinematica;
+    private PlataformaX3Kinematica plataformaX3Kinematica, plataformaX3Kinematica2;
     private Texture texturaPlataformaKinematica;
 
-    private Sprite spritePlataformaKinematicaX3;
+    private Sprite spritePlataformaKinematicaX3, spritePlataformaKinematicaX32;
 
 
 
@@ -197,6 +197,14 @@ public class Nivel_1 implements Screen {
     private void correrJugador(){
         bodyJugador.setLinearVelocity( VELOCIDADhJUGADOR , 0);
     }
+
+    private void perderJugador(){
+        cancionDeFondo.stop();
+        tinturarJugador();
+        //estaVivo = false;
+        efectoSonidoChoque.play(0.1f);
+        mostrarBotonReiniciar();
+    }
     private void agregarListenerDeContactosJugador() {
         // El ContactListener es la única forma confiable de saber cuándo dos Fixtures se tocan en Box2D.
         world.setContactListener(new ContactListener() {
@@ -224,18 +232,41 @@ public class Nivel_1 implements Screen {
                 else if ((("TRIANGULO".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "TRIANGULO".equals(userDataB))) ||
                     (("CUADRADO".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "CUADRADO".equals(userDataB)))) {
 
-                    cancionDeFondo.stop();
-                    tinturarJugador();
                     estaVivo = false;
-                    efectoSonidoChoque.play(0.1f);
-                    mostrarBotonReiniciar();
+                    hamuerto = true;
 
 
                 }
 
-                else if (("PLATAFORMA_KINEMATICA".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "PLATAFORMA_KINEMATICA".equals(userDataB))){
-                    plataformaX3Kinematica.caerPlataforma(10);
+                //Else para plataformas kinematicas
+                else {
+                    Object userDataA1 = contact.getFixtureA().getBody().getUserData();
+                    Object userDataB1 = contact.getFixtureB().getBody().getUserData();
+
+                    if (userDataA1 instanceof PlataformaX3Kinematica && "JUGADOR".equals(userDataB)) {
+                        contactosDePiso++;
+                        cantidadDeSaltosEnElMomento = 0;
+                        esperandoPrimerAterrizaje = false;
+                        actualizarEstadoDeSalto();
+                        System.out.println(bodyJugador.getPosition().x);
+                        PlataformaX3Kinematica plataforma = (PlataformaX3Kinematica) userDataA1;
+                        plataforma.caerPlataforma(10);
+                    }
+                    else if (userDataB1 instanceof PlataformaX3Kinematica && "JUGADOR".equals(userDataA)) {
+                        contactosDePiso++;
+                        cantidadDeSaltosEnElMomento = 0;
+                        esperandoPrimerAterrizaje = false;
+                        actualizarEstadoDeSalto();
+                        System.out.println(bodyJugador.getPosition().x);
+                        PlataformaX3Kinematica plataforma = (PlataformaX3Kinematica) userDataB1;
+                        plataforma.caerPlataforma(10);
+                    }
+
+
+
                 }
+
+
 
             }
 
@@ -281,7 +312,7 @@ public class Nivel_1 implements Screen {
             && (contactosDePiso > 0 || cantidadDeSaltosEnElMomento > 0);
     }
     public void tinturarJugador(){
-        spriteJugador.setColor(new Color(Color.RED));
+        spriteJugador.setColor(new Color(0.7f, 0.0f, 0.9f, 1));
     }
     /// //////////////////////////////////////////////////////////
 
@@ -806,8 +837,11 @@ public class Nivel_1 implements Screen {
 
     private void crearPlataformaKinematica() {
 
-       plataformaX3Kinematica = new PlataformaX3Kinematica(3,1, 6, 3, world, BodyDef.BodyType.KinematicBody);
+       plataformaX3Kinematica = new PlataformaX3Kinematica(3,1, 225, 3, world, BodyDef.BodyType.KinematicBody);
        updateSpriteFromBody(spritePlataformaKinematicaX3, plataformaX3Kinematica.getBody(), null);
+
+       plataformaX3Kinematica2 = new PlataformaX3Kinematica(3,1, 229, 3, world, BodyDef.BodyType.KinematicBody);
+       updateSpriteFromBody(spritePlataformaKinematicaX32, plataformaX3Kinematica2.getBody(), null);
 
 
     }
@@ -817,8 +851,9 @@ public class Nivel_1 implements Screen {
     @Override
     public void show() {
 
-        texturaPlataformaKinematica = new Texture(Gdx.files.internal("OBSTACULOS/PLATAFORMAx3.png"));
+        texturaPlataformaKinematica = new Texture(Gdx.files.internal("OBSTACULOS/PLATAFORMAx3k.png"));
         spritePlataformaKinematicaX3  = obtenerSprite(texturaPlataformaKinematica, 3f, 1f);
+        spritePlataformaKinematicaX32 = obtenerSprite(texturaPlataformaKinematica, 3f, 1f);
 
         ANCHO_PANTALLA = Gdx.graphics.getWidth();
         ALTO_PANTALLA = Gdx.graphics.getHeight();
@@ -848,7 +883,7 @@ public class Nivel_1 implements Screen {
         estela.scaleEffect(1f / 64f);
 
 
-        inputProcessor = new GameInputProcessor(this);
+        //inputProcessor = new GameInputProcessor(this);
 
         camara = new OrthographicCamera();
         fitViewport = new ExtendViewport(9, 9, 16, 21, camara);
@@ -859,14 +894,10 @@ public class Nivel_1 implements Screen {
 
         stage = new Stage();
 
-
-
         InputMultiplexer multiplexer = new InputMultiplexer(); // 3. Configuración del InputMultiplexer
         multiplexer.addProcessor(stage);// IMPORTANTE: El Stage va primero. Si tocas un botón, el Stage consume el evento.
         multiplexer.addProcessor(inputProcessor); // El procesador del juego va después. Si el Stage no usó el toque, pasa al juego.
         Gdx.input.setInputProcessor(multiplexer);
-
-
 
         crearBotonReiniciarConEstilo();
         stage.addActor(botonReiniciar);
@@ -923,6 +954,19 @@ public class Nivel_1 implements Screen {
             bodyJugador.setLinearVelocity(9.05f, bodyJugador.getLinearVelocity().y);
         }
 
+        if (estaVivo && bodyJugador.getPosition().y < 0){
+            estaVivo = false;
+            hamuerto = true;
+        }
+
+        if (estaVivo == false && hamuerto == true){
+
+            perderJugador();
+            world.step(0,6,2);
+            hamuerto = false;
+        }
+
+
         // 3. APLICAR VIEWPORT
         //fitViewport.apply();
 
@@ -960,11 +1004,16 @@ public class Nivel_1 implements Screen {
         // 8. SINCRONIZACIÓN DE SPRITES (Visual / Physics Sync)
         updateSpriteFromBody(spriteJugador, bodyJugador, renderPosition);
         updateSpriteFromBody(spritePlataformaKinematicaX3, plataformaX3Kinematica.getBody(), null);
+        updateSpriteFromBody(spritePlataformaKinematicaX32, plataformaX3Kinematica2.getBody(), null);
 
 
         // 9. DIBUJADO DE TEXTURAS (Batch optimizado)
         batch.setProjectionMatrix(camara.combined);
         batch.begin();
+
+        spritePlataformaKinematicaX3.draw(batch);
+        spritePlataformaKinematicaX32.draw(batch);
+
         dibujarSpritesPisos();
         dibujarSpritesTriangulos();
         dibujarSpritesPlataformasX3();
@@ -975,7 +1024,6 @@ public class Nivel_1 implements Screen {
 
         // NUEVO: DIBUJAR LA ESTELA
         dibujarEstela(delta);
-        spritePlataformaKinematicaX3.draw(batch);
         spriteJugador.draw(batch); // Dibujar jugador al final para estar sobre el piso
 
 
@@ -985,6 +1033,7 @@ public class Nivel_1 implements Screen {
 
         stage.act(delta);
         stage.draw();
+
 
 
     }

@@ -11,7 +11,7 @@ public class Caja extends Objeto {
 
     @Override
     public void setUserDataNombreFixture() {
-        this.fixture.setUserData("CAJA");
+        body.setUserData(this);
     }
 
 }

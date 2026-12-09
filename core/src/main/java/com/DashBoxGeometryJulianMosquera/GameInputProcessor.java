@@ -1,17 +1,20 @@
 package com.DashBoxGeometryJulianMosquera;
 
 import com.DashBoxGeometryJulianMosquera.Pantallas.Mundos.Mundo_1.Nivel_1;
+import com.DashBoxGeometryJulianMosquera.Pantallas.Mundos.Mundo_2.Nivel_2;
 import com.badlogic.gdx.InputAdapter;
 
 public class GameInputProcessor extends InputAdapter {
 
-    private boolean screenTouched;
-    private boolean touchConsumed;
+    private  Nivel_1 unNivel_1;
+    private  Nivel_2 unNivel_2;
 
-    private final Nivel_1 unNivel_1;
 
     public GameInputProcessor(Nivel_1 unNivel) {
         this.unNivel_1 = unNivel;
+    }
+    public GameInputProcessor(Nivel_2 unNivel) {
+        this.unNivel_2 = unNivel;
     }
 
     @Override
@@ -19,7 +22,7 @@ public class GameInputProcessor extends InputAdapter {
 
         // El nivel decide cuándo aplicar el salto; el toque se conserva si el
         // jugador sigue cayendo durante el inicio de la partida.
-        unNivel_1.solicitarSalto();
+        unNivel_2.solicitarSalto();
         return true; // Indicamos que el evento fue procesado
 
     }
