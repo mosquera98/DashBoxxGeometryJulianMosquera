@@ -57,17 +57,17 @@ public class Nivel_2 implements Screen {
     private ShapeRenderer shapeRenderer;
     private Sprite spriteJugador;
     private Texture texturaJugador, texturaPiso, texturaTriangulo, texturaPlataformaX3, texturaPlataformaX5, texturaCuadrado,
-        texturePlataformaK3, texturePlataformaK5, textureBarraAsesina,textureFondoBotonReiniciarUp, textureFondoBotonReiniciarDonw;
+        texturePlataformaK3, texturePlataformaK5, textureBarraAsesina, textureCirculoRotador, textureFondoBotonReiniciarUp, textureFondoBotonReiniciarDonw;
 
 
 
     // Estado lógico. En un juego complejo, esto debería vivir en un PlayerComponent o StateMachine.
-    private boolean puedeSaltar = false, saltoPendiente = false, esperandoPrimerAterrizaje = true, estaVivo = true, hamuerto = false;
+    private boolean puedeSaltar = false, saltoPendiente = false, esperandoPrimerAterrizaje = true, estaVivo = true, hamuerto = false, circulosRotados = false;
 
 
 
     float[][] posicionesDePisos, posicionesDeTriangulos, posicionesDePlataformasX3, posicionesDePlataformasX5, posicionesDeCuadrados, posicionesPlataformasKinematicasX3,
-        posicionesPlataformasKinematicasX5, posicionesBarrasRotadorasAsesinas;
+        posicionesPlataformasKinematicasX5, posicionesBarrasRotadorasAsesinas, posicionesCirculosRotadores;
 
     private Triangulo[] triangulos;
     private Piso[] pisos;
@@ -77,7 +77,10 @@ public class Nivel_2 implements Screen {
     PlataformaX3Kinematica [] plataformasX3Kinematicas;
     PlataformaX5Kinematica [] plataformasX5Kinematicas;
     BarraRotadoraAsesina [] barrasRotadorasAsesinas;
-    Sprite[] spritesPisos, spritesTriangulos, spritesPlataformasX3, spritesCuadrados, spritesPlataformasX5, spritesPlataformasK3, spritesPlataformasK5, spritesBarrasAsesisa;
+
+    CirculoKinematico [] circulosRotadores;
+    Sprite[] spritesPisos, spritesTriangulos, spritesPlataformasX3, spritesCuadrados, spritesPlataformasX5, spritesPlataformasK3, spritesPlataformasK5,
+        spritesBarrasAsesisa, spritesCirculosRotadores;
 
 
     // Variable para almacenar el residuo del acumulador (Alpha para interpolación)
@@ -143,7 +146,7 @@ public class Nivel_2 implements Screen {
         fixtureDef.shape = shape;
         fixtureDef.density = 1f; // La densidad afecta la masa. Con una forma de 1x1, masa = densidad * area = 1kg.
         fixtureDef.restitution = 0.0f; // Restitución 0: Un bloque de Geometry Dash aterriza y se queda pegado, no rebota como una pelota de goma.
-        fixtureDef.friction = 1f; // Misma razón que el suelo.
+        fixtureDef.friction = 0f; // Misma razón que el suelo.
 
         Fixture playerFixture = bodyJugador.createFixture(fixtureDef);
         playerFixture.setUserData("JUGADOR");
@@ -232,13 +235,14 @@ public class Nivel_2 implements Screen {
                 }
 
                 else if ((("TRIANGULO".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "TRIANGULO".equals(userDataB))) ||
-                    (("CUADRADO".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "CUADRADO".equals(userDataB)))) {
+                    (("CUADRADO".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "CUADRADO".equals(userDataB))) ||
+                    (("BARRA_ASESINA".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "BARRA_ASESINA".equals(userDataB)))) {
 
                     estaVivo = false;
                     hamuerto = true;
 
-
                 }
+
 
                 //Else para plataformas kinematicas
                 else {
@@ -922,7 +926,85 @@ public class Nivel_2 implements Screen {
         }
 
     }
+    /// ///////////////////////////////////////////////////////
 
+
+    /// /////////////////////////////////////////////////////////
+    private void crearPosicionesCirculosRotadores(){
+
+        posicionesCirculosRotadores = new float[][]{
+            {151.6f, 1},
+            {157.2f, 1},
+            {162.8f, 1},
+            {168.8f, 1},
+            {175, 1},
+            {180.6f, 1}
+        };
+
+    }
+    public void crearArregloBodyesCirculosRotadoresAMundo(){
+
+        int cantidadDeCirculosRotadores = posicionesCirculosRotadores.length;
+
+        circulosRotadores = new CirculoKinematico[cantidadDeCirculosRotadores];
+
+        for (int i = 0; i < cantidadDeCirculosRotadores; i++){
+
+            circulosRotadores[i] = new CirculoKinematico(1f,1, posicionesCirculosRotadores[i][0], posicionesCirculosRotadores[i][1], world, BodyDef.BodyType.KinematicBody);
+        }
+
+    }
+    public void crearArraySpritesCirculosRotadoresAsesinas(){
+
+        int cantidadDeCirculosRotadores = posicionesCirculosRotadores.length;
+
+        spritesCirculosRotadores = new Sprite[cantidadDeCirculosRotadores];
+
+        for (int i = 0; i < cantidadDeCirculosRotadores; i++){
+
+            spritesCirculosRotadores[i] = obtenerSprite(textureCirculoRotador, 1f, 1f);
+
+        }
+
+
+    }
+    private void centrarSpritesConBodysCirculosRotadores(){
+
+        int cantidadDeCirculosRotadores = posicionesCirculosRotadores.length;
+
+
+        for (int i = 0; i < cantidadDeCirculosRotadores; i++){
+
+            updateSpriteFromBody(spritesCirculosRotadores[i], circulosRotadores[i].getBody(), null);
+
+        }
+
+    }
+    private void rotarCirculosRotadores(){
+        for (int i = 0; i < posicionesCirculosRotadores.length; i++) {
+
+            circulosRotadores[i].rotar( - 4f);
+
+        }
+    }
+    private void dibujarSpritesCirculosRotadores(){
+
+        int cantidadDeCirculosRotadores  = posicionesCirculosRotadores.length;
+
+        for (int i = 0; i < cantidadDeCirculosRotadores; i++){
+
+            spritesCirculosRotadores[i].draw(batch);
+        }
+    }
+    private void actualizarSpritesCirculosRotadores(){
+
+        for (int i = 0; i < posicionesCirculosRotadores.length; i++){
+
+            updateSpriteFromBody(spritesCirculosRotadores[i], circulosRotadores[i].getBody(), null);
+
+        }
+
+    }
 
     /// ///////////////////////////////////////////////////////
 
@@ -1014,6 +1096,7 @@ public class Nivel_2 implements Screen {
         texturePlataformaK3 = new Texture(Gdx.files.internal("OBSTACULOS/PLATAFORMAx3k.png"));
         texturePlataformaK5 = new Texture(Gdx.files.internal("OBSTACULOS/PLATAFORMAx5K.png"));
         textureBarraAsesina = new Texture(Gdx.files.internal("OBSTACULOS/barraAsesina.png"));
+        textureCirculoRotador = new Texture(Gdx.files.internal("OBSTACULOS/CIRCULO.png"));
 
         textureFondoBotonReiniciarUp = new Texture(Gdx.files.internal("GAME/botonReiniciarUp.png"), true);
         textureFondoBotonReiniciarUp.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
@@ -1094,6 +1177,11 @@ public class Nivel_2 implements Screen {
         centrarSpritesConBodysBarrasRotaadorasAsesinas();
         rotarBarrasAsesinas();
 
+        crearPosicionesCirculosRotadores();
+        crearArregloBodyesCirculosRotadoresAMundo();
+        crearArraySpritesCirculosRotadoresAsesinas();
+        centrarSpritesConBodysCirculosRotadores();
+
         crearJugador(1);
         correrJugador();
 
@@ -1115,6 +1203,11 @@ public class Nivel_2 implements Screen {
         if (estaVivo && bodyJugador.getPosition().y < 0){
             estaVivo = false;
             hamuerto = true;
+        }
+
+        if (bodyJugador.getPosition().x >= 140 && !circulosRotados){
+            rotarCirculosRotadores();
+            circulosRotados = false;
         }
 
         if (estaVivo == false && hamuerto == true){
@@ -1164,6 +1257,7 @@ public class Nivel_2 implements Screen {
         actualizarSpritesPlataformasKinematicas3();
         actualizarSpritesPlataformasKinematicas5();
         actualizarSpritesBarrasRotaadorasAsesinas();
+        actualizarSpritesCirculosRotadores();
 
 
 
@@ -1179,7 +1273,7 @@ public class Nivel_2 implements Screen {
         dibujarSpritesPlataformasX3();
         dibujarSpritesPlataformasX5();
         dibujarSpritesCuadrados();
-
+        dibujarSpritesCirculosRotadores();
 
 
         // NUEVO: DIBUJAR LA ESTELA

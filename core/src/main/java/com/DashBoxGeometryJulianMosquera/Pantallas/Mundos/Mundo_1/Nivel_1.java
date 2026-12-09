@@ -141,7 +141,7 @@ public class Nivel_1 implements Screen {
         fixtureDef.shape = shape;
         fixtureDef.density = 1f; // La densidad afecta la masa. Con una forma de 1x1, masa = densidad * area = 1kg.
         fixtureDef.restitution = 0.0f; // Restitución 0: Un bloque de Geometry Dash aterriza y se queda pegado, no rebota como una pelota de goma.
-        fixtureDef.friction = 1f; // Misma razón que el suelo.
+        fixtureDef.friction = 0f; // Misma razón que el suelo.
 
         Fixture playerFixture = bodyJugador.createFixture(fixtureDef);
         playerFixture.setUserData("JUGADOR");

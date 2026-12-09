@@ -7,6 +7,7 @@ public class Piso extends Objeto {
 
     public Piso(float anchoForma, float altoForma, float posicionX, float posicionY, World world, BodyDef.BodyType tipoDeCuerpo) {
         super(anchoForma, altoForma, posicionX, posicionY, world, tipoDeCuerpo);
+        getFixture().setFriction(1);
 
     }
 
