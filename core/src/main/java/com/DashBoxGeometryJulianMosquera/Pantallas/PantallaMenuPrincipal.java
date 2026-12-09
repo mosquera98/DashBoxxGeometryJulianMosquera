@@ -82,7 +82,7 @@ public class PantallaMenuPrincipal extends ScreenAdapter {
             public void clicked(InputEvent event, float x, float y) {
 
                 hide();
-                miGame.iniciarPantallaJuego();
+                miGame.iniciarPantallaNiveles();
             }
 
         });

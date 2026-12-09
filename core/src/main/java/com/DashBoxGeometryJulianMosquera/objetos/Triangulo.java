@@ -1,6 +1,7 @@
 package com.DashBoxGeometryJulianMosquera.objetos;
 
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.BodyDef;
 import com.badlogic.gdx.physics.box2d.PolygonShape;
 import com.badlogic.gdx.physics.box2d.World;
 
@@ -11,8 +12,8 @@ public class Triangulo extends Objeto {
         new Vector2(), new Vector2(), new Vector2()
     };
 
-    public Triangulo(float anchoForma, float altoForma, float posicionX, float posicionY, World world) {
-        super(anchoForma, altoForma, posicionX, posicionY, world);
+    public Triangulo(float anchoForma, float altoForma, float posicionX, float posicionY, World world, BodyDef.BodyType tipoDeCuerpo) {
+        super(anchoForma, altoForma, posicionX, posicionY, world, tipoDeCuerpo);
     }
 
     @Override

@@ -14,12 +14,12 @@ public abstract class Objeto {
     // Buffer para evitar crear un Vector2 cada vez que calculamos la posición
     private static final Vector2 POS_BUFFER = new Vector2();
 
-    public Objeto(float anchoForma, float altoForma, float posicionX, float posicionY, World world) {
+    public Objeto(float anchoForma, float altoForma, float posicionX, float posicionY, World world, BodyDef.BodyType tipoDeCuerpo) {
         this.ancho = anchoForma;
         this.alto = altoForma;
 
         BodyDef bodyDef = new BodyDef();
-        bodyDef.type = BodyDef.BodyType.StaticBody;
+        bodyDef.type = tipoDeCuerpo;
 
         // Usamos el buffer para evitar instanciar un new Vector2()
         bodyDef.position.set(obtenerUbicacionReal(ancho, alto, posicionX, posicionY));
@@ -31,7 +31,9 @@ public abstract class Objeto {
         crearFixture();
     }
 
-    private void crearFixture() {
+
+
+    public void crearFixture() {
         PolygonShape shape = new PolygonShape();
 
         float mitadAncho = ancho / 2f;
@@ -55,7 +57,7 @@ public abstract class Objeto {
     // Método que DEBEN implementar los hijos
     protected void formarForma(PolygonShape shape, float mitadAncho, float mitadAlto){
         shape.setAsBox(mitadAncho, mitadAlto);
-    };
+    }
 
     protected void setUserDataNombreFixture(){
         this.fixture.setUserData("OBSTACULO");

@@ -48,8 +48,7 @@ public class Nivel_1 implements Screen {
 
 
     // Estado lógico. En un juego complejo, esto debería vivir en un PlayerComponent o StateMachine.
-    private boolean puedeSaltar = false, saltoPendiente = false, esperandoPrimerAterrizaje = true,
-        estaVivo = true;
+    private boolean puedeSaltar = false, saltoPendiente = false, esperandoPrimerAterrizaje = true, estaVivo = true;
 
 
 
@@ -63,9 +62,10 @@ public class Nivel_1 implements Screen {
     Sprite[] spritesPisos, spritesTriangulos, spritesPlataformasX3, spritesCuadrados, spritesCajas, spritesPlataformasX5;
 
 
-    private float accumulator = 0f;
     // Variable para almacenar el residuo del acumulador (Alpha para interpolación)
-    private float alpha = 0f;
+    private float accumulator = 0f, alpha = 0f;;
+
+
 
     // Vectores para almacenar las posiciones anterior y actual del cuerpo físico
     private Vector2 previousPosition = new Vector2();
@@ -83,7 +83,7 @@ public class Nivel_1 implements Screen {
     Stage stage;
 
     Music cancionDeFondo;
-    Sound efectoSonidoChoque;
+    Sound efectoSonidoChoque, efectoSonidoSalto;
 
     /// ////////////////////////////////////////////////////////////////
     public Nivel_1(GameDashBoxGeometry unGame){
@@ -159,6 +159,7 @@ public class Nivel_1 implements Screen {
     private void saltarJugador() {
         if (cantidadDeSaltosEnElMomento < cantidadMaxcimaDeSaltosJugador && puedeSaltar && estaVivo) {
 
+            efectoSonidoSalto.play(0.5f);
             bodyJugador.setLinearVelocity(bodyJugador.getLinearVelocity().x, JUMP_VELOCITY);
             bodyJugador.setAngularVelocity(-4.5f);
             cantidadDeSaltosEnElMomento += 1;
@@ -238,41 +239,7 @@ public class Nivel_1 implements Screen {
             @Override public void postSolve(Contact contact, ContactImpulse impulse) {}
         });
     }
-    /*private void agregarListenerDeContactosJugador() {
-        world.setContactListener(new ContactListener() {
-            @Override
-            public void beginContact(Contact contact) {
-                Object userDataA = contact.getFixtureA().getUserData();
-                Object userDataB = contact.getFixtureB().getUserData();
 
-                if (("PIES_JUGADOR".equals(userDataA) && "PISO".equals(userDataB)) ||
-                    ("PISO".equals(userDataA) && "PIES_JUGADOR".equals(userDataB))) {
-
-                    cantidadDeSaltosEnElMomento = 0;
-                    puedeSaltar = true;
-
-                    calcularPisoTocadoPresente(contact);
-                }
-            }
-
-            @Override
-            public void endContact(Contact contact) {
-                Object userDataA = contact.getFixtureA().getUserData();
-                Object userDataB = contact.getFixtureB().getUserData();
-
-                if (("PIES_JUGADOR".equals(userDataA) && "PISO".equals(userDataB)) ||
-                    ("PISO".equals(userDataA) && "PIES_JUGADOR".equals(userDataB))) {
-
-                    calcularUltimoPisoTocado(contact);
-
-                    puedeSaltar = preguntarSiCambioDePiso() || (cantidadDeSaltosEnElMomento != 0);
-
-                }
-            }
-            @Override public void preSolve(Contact contact, Manifold oldManifold) {}
-            @Override public void postSolve(Contact contact, ContactImpulse impulse) {}
-        });
-    }*/
     // Número de fixtures de piso que sostienen al jugador actualmente.
     private int contactosDePiso = 0;
     private void actualizarEstadoDeSalto() {
@@ -348,7 +315,7 @@ public class Nivel_1 implements Screen {
         pisos = new Piso[cantidadDePisos];
 
         for (int i = 0; i < cantidadDePisos; i++){
-            pisos[i] = new Piso(9,1, posicionesDePisos[i][0], posicionesDePisos[i][1], world);
+            pisos[i] = new Piso(9,1, posicionesDePisos[i][0], posicionesDePisos[i][1], world, BodyDef.BodyType.StaticBody);
         }
     }
     private void crearArraySpritePisos(){
@@ -437,7 +404,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDeTriangulos; i++){
 
-            triangulos[i] = new Triangulo(1,1, posicionesDeTriangulos[i][0], posicionesDeTriangulos[i][1], world);
+            triangulos[i] = new Triangulo(1,1, posicionesDeTriangulos[i][0], posicionesDeTriangulos[i][1], world, BodyDef.BodyType.StaticBody);
         }
 
     }
@@ -498,6 +465,7 @@ public class Nivel_1 implements Screen {
             {178.5f,1},
             {181.5f,2}        };
     }
+
     public void crearArregloBodyesPlataformasX3YAgregarPlataformasX3AMundo(){
 
         int cantidadDePlataformas = posicionesDePlataformasX3.length;
@@ -506,9 +474,8 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDePlataformas; i++){
 
-            plataformasX3[i] = new PlataformaX3(3,1f, posicionesDePlataformasX3[i][0], posicionesDePlataformasX3[i][1], world);
+            plataformasX3[i] = new PlataformaX3(3,1f, posicionesDePlataformasX3[i][0], posicionesDePlataformasX3[i][1], world, BodyDef.BodyType.StaticBody);
         }
-
     }
     public void crearArraySpritePlataformasX3(){
 
@@ -566,7 +533,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDePlataformas; i++){
 
-            plataformasX5[i] = new PlataformaX5(5,1f, posicionesDePlataformasX5[i][0], posicionesDePlataformasX5[i][1], world);
+            plataformasX5[i] = new PlataformaX5(5,1f, posicionesDePlataformasX5[i][0], posicionesDePlataformasX5[i][1], world, BodyDef.BodyType.StaticBody);
         }
 
     }
@@ -637,7 +604,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDecuadrados; i++){
 
-            cuadrados[i] = new Cuadrado(1,1f, posicionesDeCuadrados[i][0], posicionesDeCuadrados[i][1], world);
+            cuadrados[i] = new Cuadrado(1,1f, posicionesDeCuadrados[i][0], posicionesDeCuadrados[i][1], world, BodyDef.BodyType.StaticBody);
         }
 
     }
@@ -696,7 +663,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDeCajas; i++){
 
-            cajas[i] = new Caja(1,1, posicionesDeCajas[i][0], posicionesDeCajas[i][1], world);
+            cajas[i] = new Caja(1,1, posicionesDeCajas[i][0], posicionesDeCajas[i][1], world, BodyDef.BodyType.StaticBody);
         }
 
     }
@@ -810,9 +777,9 @@ public class Nivel_1 implements Screen {
 
         cancionDeFondo = Gdx.audio.newMusic(Gdx.files.internal("AUDIO/CANCIONES/The_Last_Lap.mp3"));
         efectoSonidoChoque = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/u_fe12rqkbth-sword-clash-241729.mp3"));
+        efectoSonidoSalto = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/salto.mp3"));
 
-
-        cancionDeFondo.setVolume(0.1f);
+        cancionDeFondo.setVolume(0.5f);
         cancionDeFondo.play();
 
 
