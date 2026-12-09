@@ -26,6 +26,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.badlogic.gdx.graphics.g2d.ParticleEffect;
 
 public class Nivel_1 implements Screen {
 
@@ -33,18 +34,30 @@ public class Nivel_1 implements Screen {
     private final GameDashBoxGeometry miGame;
     private OrthographicCamera camara;
     private Viewport fitViewport;
+    private GameInputProcessor inputProcessor;
+
+    private Body bodyJugador;
+    private World world; // El simulador físico principal.
+
+    private Stage stage;
+    private Button botonReiniciar;
+    private Music cancionDeFondo;
+    private Sound efectoSonidoChoque, efectoSonidoSalto;
+
+
+
     private float  cantidadDeSaltosEnElMomento = 0, tiempoBufferSalto = 0f, ANCHO_PANTALLA, ALTO_PANTALLA;
     private static final float JUMP_VELOCITY = 27.5f,  VELOCIDADhJUGADOR = 9.05f, VENTANA_BUFFER_SALTO = 0.15f,
         TIME_STEP = 1 / 60f, cantidadMaxcimaDeSaltosJugador = 2, ALTO_MUNDO = 9f, ANCHO_MUNDO =17f,
         GRAVEDAD_MUNDO = - 150;
-    private World world; // El simulador físico principal.
-    // Herramientas de renderizado
+
+
     private SpriteBatch batch;
     private ShapeRenderer shapeRenderer;
-    private Sprite spriteJugador; // La representación visual en pantalla.
+    private Sprite spriteJugador;
     private Texture texturaJugador, texturaPiso, texturaTriangulo, texturaPlataformaX3, texturaPlataformaX5, texturaCuadrado,
         texturaCaja, textureFondoBotonReiniciarUp, textureFondoBotonReiniciarDonw;
-    private Body bodyJugador;
+
 
 
     // Estado lógico. En un juego complejo, esto debería vivir en un PlayerComponent o StateMachine.
@@ -63,27 +76,37 @@ public class Nivel_1 implements Screen {
 
 
     // Variable para almacenar el residuo del acumulador (Alpha para interpolación)
-    private float accumulator = 0f, alpha = 0f;;
-
+    private float accumulator = 0f, alpha = 0f;
 
 
     // Vectores para almacenar las posiciones anterior y actual del cuerpo físico
-    private Vector2 previousPosition = new Vector2();
-    private Vector2 renderPosition = new Vector2();
+    private Vector2 previousPosition = new Vector2(), renderPosition = new Vector2();
+
 
     // Iteraciones del solver de Box2D. 6 de velocidad y 2 de posición es el estándar dorado recomendado por Erin Catto
     // para equilibrar precisión de colisiones y rendimiento en CPU móviles.
     private static final int VELOCITY_ITERATIONS = 6;
     private static final int POSITION_ITERATIONS = 2;
-    private GameInputProcessor inputProcessor;
+
+
+    private ParticleEffect estela;
+    private boolean estelaIniciada = false;
 
 
 
-    Button botonReiniciar;
-    Stage stage;
+    private PlataformaX3Kinematica plataformaX3Kinematica;
+    private Texture texturaPlataformaKinematica;
 
-    Music cancionDeFondo;
-    Sound efectoSonidoChoque, efectoSonidoSalto;
+    private Sprite spritePlataformaKinematicaX3;
+
+
+
+
+
+
+
+
+
 
     /// ////////////////////////////////////////////////////////////////
     public Nivel_1(GameDashBoxGeometry unGame){
@@ -164,6 +187,11 @@ public class Nivel_1 implements Screen {
             bodyJugador.setAngularVelocity(-4.5f);
             cantidadDeSaltosEnElMomento += 1;
             actualizarEstadoDeSalto();
+
+            // NUEVO: ACTIVAR LAS PARTÍCULAS
+            estela.allowCompletion();
+            estela.start();
+            estelaIniciada = true;
         }
     }
     private void correrJugador(){
@@ -203,6 +231,10 @@ public class Nivel_1 implements Screen {
                     mostrarBotonReiniciar();
 
 
+                }
+
+                else if (("PLATAFORMA_KINEMATICA".equals(userDataA) && "JUGADOR".equals(userDataB)) || ("JUGADOR".equals(userDataA) && "PLATAFORMA_KINEMATICA".equals(userDataB))){
+                    plataformaX3Kinematica.caerPlataforma(10);
                 }
 
             }
@@ -271,7 +303,7 @@ public class Nivel_1 implements Screen {
         sprite.setPosition(posX - originX, posY - originY);
         sprite.setRotation(body.getAngle() * MathUtils.radiansToDegrees);
     }
-    private Sprite ObtenerSprite(Texture unaTextura, float anchoSprite, float altoSprite){
+    private Sprite obtenerSprite(Texture unaTextura, float anchoSprite, float altoSprite){
 
 
         Sprite unaSprite = new Sprite(unaTextura);
@@ -326,7 +358,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDePisos; i++){
 
-            spritesPisos[i] = ObtenerSprite(texturaPiso, 9f, 1f);
+            spritesPisos[i] = obtenerSprite(texturaPiso, 9f, 1f);
 
         }
 
@@ -416,7 +448,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDeTriangulos; i++){
 
-            spritesTriangulos[i] = ObtenerSprite(texturaTriangulo, 1f, 1f);
+            spritesTriangulos[i] = obtenerSprite(texturaTriangulo, 1f, 1f);
 
         }
 
@@ -463,9 +495,8 @@ public class Nivel_1 implements Screen {
             {137,1},
             {141.5f,1},
             {178.5f,1},
-            {181.5f,2}        };
+            {181.5f,2} };
     }
-
     public void crearArregloBodyesPlataformasX3YAgregarPlataformasX3AMundo(){
 
         int cantidadDePlataformas = posicionesDePlataformasX3.length;
@@ -485,7 +516,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDePlataformas; i++){
 
-            spritesPlataformasX3[i] = ObtenerSprite(texturaPlataformaX3, 3f, 1f);
+            spritesPlataformasX3[i] = obtenerSprite(texturaPlataformaX3, 3f, 1f);
 
         }
     }
@@ -545,7 +576,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDePlataformas; i++){
 
-            spritesPlataformasX5[i] = ObtenerSprite(texturaPlataformaX5, 5f, 1f);
+            spritesPlataformasX5[i] = obtenerSprite(texturaPlataformaX5, 5f, 1f);
 
         }
     }
@@ -616,7 +647,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDeCuadrados; i++){
 
-            spritesCuadrados[i] = ObtenerSprite(texturaCuadrado, 1f, 1f);
+            spritesCuadrados[i] = obtenerSprite(texturaCuadrado, 1f, 1f);
 
         }
     }
@@ -675,7 +706,7 @@ public class Nivel_1 implements Screen {
 
         for (int i = 0; i < cantidadDeCajas; i++){
 
-            spritesCajas[i] = ObtenerSprite(texturaCaja, 1f, 1f);
+            spritesCajas[i] = obtenerSprite(texturaCaja, 1f, 1f);
 
         }
 
@@ -751,13 +782,43 @@ public class Nivel_1 implements Screen {
     }
     /// ///////////////////////////////////////////////////////
 
+    private void dibujarEstela(float delta) {
+
+        if (!estelaIniciada) return;
+
+        boolean aterrizo = contactosDePiso > 0 && bodyJugador.getLinearVelocity().y <= 0f;
+
+        if (aterrizo || !estaVivo) {
+            estela.allowCompletion();
+        }
+
+        estela.setPosition(renderPosition.x, renderPosition.y);
+
+        estela.draw(batch, delta);
 
 
+        if (estela.isComplete()) {
+            estelaIniciada = false;
+        }
+    }
+
+
+
+    private void crearPlataformaKinematica() {
+
+       plataformaX3Kinematica = new PlataformaX3Kinematica(3,1, 6, 3, world, BodyDef.BodyType.KinematicBody);
+       updateSpriteFromBody(spritePlataformaKinematicaX3, plataformaX3Kinematica.getBody(), null);
+
+
+    }
 
 
     /// ////////////////////////////////////////////////////////
     @Override
     public void show() {
+
+        texturaPlataformaKinematica = new Texture(Gdx.files.internal("OBSTACULOS/PLATAFORMAx3.png"));
+        spritePlataformaKinematicaX3  = obtenerSprite(texturaPlataformaKinematica, 3f, 1f);
 
         ANCHO_PANTALLA = Gdx.graphics.getWidth();
         ALTO_PANTALLA = Gdx.graphics.getHeight();
@@ -778,14 +839,16 @@ public class Nivel_1 implements Screen {
         cancionDeFondo = Gdx.audio.newMusic(Gdx.files.internal("AUDIO/CANCIONES/The_Last_Lap.mp3"));
         efectoSonidoChoque = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/u_fe12rqkbth-sword-clash-241729.mp3"));
         efectoSonidoSalto = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/salto.mp3"));
-
-        cancionDeFondo.setVolume(0.5f);
+        cancionDeFondo.setVolume(1f);
         cancionDeFondo.play();
 
 
+        estela = new ParticleEffect();
+        estela.load(Gdx.files.internal("GAME/stelaEmision.p"),  Gdx.files.internal("GAME"));
+        estela.scaleEffect(1f / 64f);
+
 
         inputProcessor = new GameInputProcessor(this);
-
 
         camara = new OrthographicCamera();
         fitViewport = new ExtendViewport(9, 9, 16, 21, camara);
@@ -795,15 +858,14 @@ public class Nivel_1 implements Screen {
         batch = new SpriteBatch();
 
         stage = new Stage();
-        //stage = new Stage(new FitViewport(ANCHO_MUNDO, ALTO_MUNDO));
 
-        // 3. Configuración del InputMultiplexer
-        InputMultiplexer multiplexer = new InputMultiplexer();
-        // IMPORTANTE: El Stage va primero. Si tocas un botón, el Stage consume el evento.
-        multiplexer.addProcessor(stage);
-        // El procesador del juego va después. Si el Stage no usó el toque, pasa al juego.
-        multiplexer.addProcessor(inputProcessor);
+
+
+        InputMultiplexer multiplexer = new InputMultiplexer(); // 3. Configuración del InputMultiplexer
+        multiplexer.addProcessor(stage);// IMPORTANTE: El Stage va primero. Si tocas un botón, el Stage consume el evento.
+        multiplexer.addProcessor(inputProcessor); // El procesador del juego va después. Si el Stage no usó el toque, pasa al juego.
         Gdx.input.setInputProcessor(multiplexer);
+
 
 
         crearBotonReiniciarConEstilo();
@@ -843,6 +905,8 @@ public class Nivel_1 implements Screen {
 
         crearJugador(1);
         correrJugador();
+
+        crearPlataformaKinematica();
 
         agregarListenerDeContactosJugador();
     }
@@ -895,6 +959,7 @@ public class Nivel_1 implements Screen {
 
         // 8. SINCRONIZACIÓN DE SPRITES (Visual / Physics Sync)
         updateSpriteFromBody(spriteJugador, bodyJugador, renderPosition);
+        updateSpriteFromBody(spritePlataformaKinematicaX3, plataformaX3Kinematica.getBody(), null);
 
 
         // 9. DIBUJADO DE TEXTURAS (Batch optimizado)
@@ -906,7 +971,16 @@ public class Nivel_1 implements Screen {
         dibujarSpritesPlataformasX5();
         dibujarSpritesCuadrados();
         dibujarSpritesCajas();
+
+
+        // NUEVO: DIBUJAR LA ESTELA
+        dibujarEstela(delta);
+        spritePlataformaKinematicaX3.draw(batch);
         spriteJugador.draw(batch); // Dibujar jugador al final para estar sobre el piso
+
+
+
+
         batch.end();
 
         stage.act(delta);
@@ -953,6 +1027,8 @@ public class Nivel_1 implements Screen {
         texturaPlataformaX5.dispose();
         textureFondoBotonReiniciarDonw.dispose();
         textureFondoBotonReiniciarUp.dispose();
+
+        estela.dispose();
 
         efectoSonidoChoque.dispose();
         cancionDeFondo.dispose();
