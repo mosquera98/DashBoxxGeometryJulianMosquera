@@ -22,7 +22,13 @@ public class GameInputProcessor extends InputAdapter {
 
         // El nivel decide cuándo aplicar el salto; el toque se conserva si el
         // jugador sigue cayendo durante el inicio de la partida.
-        unNivel_2.solicitarSalto();
+        if(unNivel_1 != null){
+            unNivel_1.solicitarSalto();
+        }else{
+            unNivel_2.solicitarSalto();
+        }
+
+
         return true; // Indicamos que el evento fue procesado
 
     }

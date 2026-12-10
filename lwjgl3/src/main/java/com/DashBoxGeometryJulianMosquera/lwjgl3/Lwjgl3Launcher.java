@@ -34,7 +34,7 @@ public class Lwjgl3Launcher {
         //// You may also need to configure GPU drivers to fully disable Vsync; this can cause screen tearing.
 
 
-        int altoventana =  600;
+        int altoventana =  900;
         int anchoventana = (int) (altoventana * 1.77777777778f);
 
 

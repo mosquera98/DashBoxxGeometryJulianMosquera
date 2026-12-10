@@ -40,7 +40,7 @@ public class Nivel_1 implements Screen {
     private World world; // El simulador físico principal.
 
     private Stage stage;
-    private Button botonReiniciar;
+    private Button botonReiniciar, botonAtras;
     private Music cancionDeFondo;
     private Sound efectoSonidoChoque, efectoSonidoSalto;
 
@@ -56,7 +56,7 @@ public class Nivel_1 implements Screen {
     private ShapeRenderer shapeRenderer;
     private Sprite spriteJugador;
     private Texture texturaJugador, texturaPiso, texturaTriangulo, texturaPlataformaX3, texturaPlataformaX5, texturaCuadrado,
-        texturaCaja, textureFondoBotonReiniciarUp, textureFondoBotonReiniciarDonw;
+        texturaCaja, textureFondoBotonReiniciarUp, textureFondoBotonReiniciarDonw, textureBotonAtrasUp, textureBotonAtrasDown;
 
 
 
@@ -127,7 +127,7 @@ public class Nivel_1 implements Screen {
 
         BodyDef bodyDef = new BodyDef();
         bodyDef.type = BodyDef.BodyType.DynamicBody;
-        bodyDef.position.set(0, ALTO_MUNDO / 2f);//El objeto aparece desde la mitad del mundo
+        bodyDef.position.set(-2, ALTO_MUNDO / 2f);//El objeto aparece desde la mitad del mundo
 
         bodyDef.bullet = false; // BULLET = TRUE: Esto habilita la Detección de Colisiones Continua (CCD). CRÍTICO en juegos rápidos. Evita el "Tunneling" (que el cubo atraviese el suelo o una pared si va muy rápido entre frames).
         bodyDef.fixedRotation = false; // FIXED ROTATION = TRUE: Evita que el motor físico gire el cubo si choca con la esquina de un bloque.
@@ -202,8 +202,9 @@ public class Nivel_1 implements Screen {
         cancionDeFondo.stop();
         tinturarJugador();
         //estaVivo = false;
-        efectoSonidoChoque.play(0.1f);
+        efectoSonidoChoque.play(0.3f);
         mostrarBotonReiniciar();
+        mostrarBotonAtras();
     }
     private void agregarListenerDeContactosJugador() {
         // El ContactListener es la única forma confiable de saber cuándo dos Fixtures se tocan en Box2D.
@@ -783,13 +784,35 @@ public class Nivel_1 implements Screen {
         estiloBotonMusica.down = drawableDown;
 
         botonReiniciar = new Button(estiloBotonMusica);
-        botonReiniciar.setHeight(ALTO_PANTALLA / 15);
+        botonReiniciar.setHeight(ALTO_PANTALLA / 13);
         botonReiniciar.setWidth(botonReiniciar.getHeight());
 
-        botonReiniciar.setPosition(((ANCHO_PANTALLA - botonReiniciar.getWidth())) / 2,  (( ALTO_PANTALLA) -  botonReiniciar.getHeight()) / 2);
+        botonReiniciar.setPosition(0,  (ALTO_PANTALLA) -  botonReiniciar.getHeight());
         botonReiniciar.setTransform(true);
         botonReiniciar.setOrigin(Align.center);
         botonReiniciar.getColor().a = 0;
+    }
+    public void crearBotonAtrasConEstilo(){
+
+        NinePatch patchUp = new NinePatch(textureBotonAtrasUp);
+        NinePatch patchDown = new NinePatch(textureBotonAtrasDown);
+
+        NinePatchDrawable drawableUp = new NinePatchDrawable(patchUp);
+        NinePatchDrawable drawableDown = new NinePatchDrawable(patchDown);
+
+        Button.ButtonStyle estiloBotonMusica = new Button.ButtonStyle();
+
+        estiloBotonMusica.up = drawableUp;
+        estiloBotonMusica.down = drawableDown;
+
+        botonAtras = new Button(estiloBotonMusica);
+        botonAtras.setHeight(ALTO_PANTALLA / 13);
+        botonAtras.setWidth(botonReiniciar.getHeight());
+
+        botonAtras.setPosition(ANCHO_PANTALLA - botonAtras.getWidth(),  (ALTO_PANTALLA) -  botonReiniciar.getHeight());
+        botonAtras.setTransform(true);
+        botonAtras.setOrigin(Align.center);
+        botonAtras.getColor().a = 0;
     }
 
     public void agregarEventosBotonReiniciar(){
@@ -800,7 +823,22 @@ public class Nivel_1 implements Screen {
             public void clicked(InputEvent event, float x, float y) {
 
                 miGame.disposearPantallaActual();
-                miGame.iniciarPantallaJuego();
+                miGame.iniciarPantallaJuegoNivel1();
+
+            }
+
+        });
+
+    }
+    public void agregarEventosBotonAtras(){
+
+        botonAtras.addListener(new ClickListener() {
+
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+
+                miGame.disposearPantallaActual();
+                miGame.iniciarPantallaNiveles();
 
             }
 
@@ -808,6 +846,10 @@ public class Nivel_1 implements Screen {
 
     }
 
+
+    public void mostrarBotonAtras(){
+        botonAtras.addAction(Actions.fadeIn(2f));
+    }
     public void mostrarBotonReiniciar(){
         botonReiniciar.addAction(Actions.fadeIn(2f));
     }
@@ -871,6 +913,11 @@ public class Nivel_1 implements Screen {
         textureFondoBotonReiniciarDonw= new Texture(Gdx.files.internal("GAME/botonReiniciarDown.png"), true);
         textureFondoBotonReiniciarDonw.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
+        textureBotonAtrasUp = new Texture(Gdx.files.internal("GAME/botonAtrasU.png"), true);
+        textureBotonAtrasUp.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+        textureBotonAtrasDown= new Texture(Gdx.files.internal("GAME/botonAtras.png"), true);
+        textureBotonAtrasDown.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+
         cancionDeFondo = Gdx.audio.newMusic(Gdx.files.internal("AUDIO/CANCIONES/The_Last_Lap.mp3"));
         efectoSonidoChoque = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/u_fe12rqkbth-sword-clash-241729.mp3"));
         efectoSonidoSalto = Gdx.audio.newSound(Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/salto.mp3"));
@@ -883,7 +930,7 @@ public class Nivel_1 implements Screen {
         estela.scaleEffect(1f / 64f);
 
 
-        //inputProcessor = new GameInputProcessor(this);
+        inputProcessor = new GameInputProcessor(this);
 
         camara = new OrthographicCamera();
         fitViewport = new ExtendViewport(9, 9, 16, 21, camara);
@@ -902,6 +949,10 @@ public class Nivel_1 implements Screen {
         crearBotonReiniciarConEstilo();
         stage.addActor(botonReiniciar);
         agregarEventosBotonReiniciar();
+
+        crearBotonAtrasConEstilo();
+        stage.addActor(botonAtras);
+        agregarEventosBotonAtras();
 
 
         crearPosicionesDePisos();
@@ -1003,16 +1054,15 @@ public class Nivel_1 implements Screen {
 
         // 8. SINCRONIZACIÓN DE SPRITES (Visual / Physics Sync)
         updateSpriteFromBody(spriteJugador, bodyJugador, renderPosition);
-        updateSpriteFromBody(spritePlataformaKinematicaX3, plataformaX3Kinematica.getBody(), null);
-        updateSpriteFromBody(spritePlataformaKinematicaX32, plataformaX3Kinematica2.getBody(), null);
+
 
 
         // 9. DIBUJADO DE TEXTURAS (Batch optimizado)
         batch.setProjectionMatrix(camara.combined);
         batch.begin();
 
-        spritePlataformaKinematicaX3.draw(batch);
-        spritePlataformaKinematicaX32.draw(batch);
+        /*spritePlataformaKinematicaX3.draw(batch);
+        spritePlataformaKinematicaX32.draw(batch);*/
 
         dibujarSpritesPisos();
         dibujarSpritesTriangulos();

@@ -3,6 +3,7 @@ package com.DashBoxGeometryJulianMosquera.Pantallas;
 import com.DashBoxGeometryJulianMosquera.GameDashBoxGeometry;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
@@ -20,10 +21,12 @@ public class PantallaNiveles extends ScreenAdapter {
 
     float ANCHO_PANTALLA, ALTO_PANTALLA, anchoBotoneNivel, altoBotonNivel;
 
-    Texture textureBotonNivel1, textureBotonNivel2, textureBotonNivel3;
+    Texture textureBotonNivel1, textureBotonNivel1d, textureBotonNivel2, textureBotonNivel2d, textureBotonNivel3, textureBotonNivel3d;
 
     Stage stage;
     Button botonNivel1, botonNivel2, botonNivel3;
+
+    private Sound efectoSonidoClic;
 
     public PantallaNiveles (GameDashBoxGeometry unGame){
         this.miGame = unGame;
@@ -35,8 +38,14 @@ public class PantallaNiveles extends ScreenAdapter {
         NinePatch patchUp1 = new NinePatch(textureBotonNivel1);
         NinePatchDrawable drawableBotonNivel1 = new NinePatchDrawable(patchUp1);
 
-        NinePatch patchUp2 = new NinePatch(textureBotonNivel1);
+        NinePatch patchUp1d = new NinePatch(textureBotonNivel1d);
+        NinePatchDrawable drawableBotonNivel1d = new NinePatchDrawable(patchUp1d);
+
+        NinePatch patchUp2 = new NinePatch(textureBotonNivel2);
         NinePatchDrawable drawableBotonNivel2 = new NinePatchDrawable(patchUp2);
+
+        NinePatch patchUp2d = new NinePatch(textureBotonNivel2d);
+        NinePatchDrawable drawableBotonNivel2d = new NinePatchDrawable(patchUp2d);
 
         NinePatch patchUp3 = new NinePatch(textureBotonNivel1);
         NinePatchDrawable drawableBotonNivel3 = new NinePatchDrawable(patchUp3);
@@ -48,10 +57,10 @@ public class PantallaNiveles extends ScreenAdapter {
 
         //////
         estiloBotonNivel1.up = drawableBotonNivel1;
-        estiloBotonNivel1.down = drawableBotonNivel1;
+        estiloBotonNivel1.down = drawableBotonNivel1d;
 
-        estiloBotonNivel2.up = drawableBotonNivel1;
-        estiloBotonNivel2.down = drawableBotonNivel1;
+        estiloBotonNivel2.up = drawableBotonNivel2;
+        estiloBotonNivel2.down = drawableBotonNivel2d;
 
         estiloBotonNivel3.up = drawableBotonNivel1;
         estiloBotonNivel3.down = drawableBotonNivel1;
@@ -90,8 +99,14 @@ public class PantallaNiveles extends ScreenAdapter {
         textureBotonNivel1 = new Texture(Gdx.files.internal("PANTALLA_MUNDOS/imagenDeReferencia.png"), true);
         textureBotonNivel1.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
-        textureBotonNivel2 = new Texture(Gdx.files.internal("PANTALLA_MUNDOS/imagenDeReferencia.png"), true);
+        textureBotonNivel1d = new Texture(Gdx.files.internal("PANTALLA_MUNDOS/imagenDeReferenciaDown.png"), true);
+        textureBotonNivel1d.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+
+        textureBotonNivel2 = new Texture(Gdx.files.internal("PANTALLA_MUNDOS/botonNivel2.png"), true);
         textureBotonNivel2.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+
+        textureBotonNivel2d = new Texture(Gdx.files.internal("PANTALLA_MUNDOS/botonNivel2Down.png"), true);
+        textureBotonNivel2d.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
 
         textureBotonNivel3 = new Texture(Gdx.files.internal("PANTALLA_MUNDOS/imagenDeReferencia.png"), true);
         textureBotonNivel3.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
@@ -103,7 +118,8 @@ public class PantallaNiveles extends ScreenAdapter {
 
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                miGame.iniciarPantallaJuego();
+                efectoSonidoClic.play();
+                miGame.iniciarPantallaJuegoNivel1();
             }
 
         });
@@ -112,7 +128,8 @@ public class PantallaNiveles extends ScreenAdapter {
 
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                miGame.iniciarPantallaJuego();
+                efectoSonidoClic.play();
+                miGame.iniciarPantallaJuegoNivel2();
             }
 
         });
@@ -121,7 +138,8 @@ public class PantallaNiveles extends ScreenAdapter {
 
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                miGame.iniciarPantallaJuego();
+                efectoSonidoClic.play();
+                miGame.iniciarPantallaJuegoNivel2();
             }
 
         });
@@ -133,6 +151,11 @@ public class PantallaNiveles extends ScreenAdapter {
 
         stage = new Stage();
         Gdx.input.setInputProcessor(stage);
+
+        efectoSonidoClic = Gdx.audio.newSound(
+            Gdx.files.internal("AUDIO/EFECTOS_DE_SONIDO/efectoChasquido.mp3")
+        );
+
 
         ANCHO_PANTALLA = Gdx.graphics.getWidth();
         ALTO_PANTALLA = Gdx.graphics.getHeight();
@@ -156,7 +179,7 @@ public class PantallaNiveles extends ScreenAdapter {
     @Override
     public void render(float delta) {
 
-        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+        Gdx.gl.glClearColor(0.2f, 0.3f, 1f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         stage.act(delta);

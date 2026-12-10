@@ -19,7 +19,11 @@ public class GameDashBoxGeometry extends Game {
         setScreen(new PantallaNiveles(this));
     }
 
-    public void iniciarPantallaJuego(){
+    public void iniciarPantallaJuegoNivel1(){
+        setScreen(new Nivel_1(this));
+    }
+
+    public void iniciarPantallaJuegoNivel2(){
         setScreen(new Nivel_2(this));
     }
 
